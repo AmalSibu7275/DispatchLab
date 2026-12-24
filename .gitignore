@@ -1,0 +1,4 @@
+dispatch
+.DS_Store
+*.o
+*.dSYM/

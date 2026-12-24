@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DispatchLab — CPU simulator</title>
+<link rel="stylesheet" href="style.css">
+<header><div><strong><i></i> DispatchLab</strong><span>CPU SCHEDULING &nbsp; / &nbsp; 01</span></div></header>
+<main>
+<h1>Scheduling playground</h1>
+<p>Run one workload through six policies. Select a slice to inspect the CPU and ready queue.</p>
+<div class="layout">
+<section class="inputs">
+<div class="line"><h2>Processes</h2><button id="reset">Reset</button></div>
+<label for="jobs">Arrival, burst, priority</label>
+<textarea id="jobs" spellcheck="false" rows="6">0,8,2
+1,4,1
+2,2,3
+4,5,1
+7,3,2</textarea>
+<small>One row per process, starting with P1. Priority 1 is highest.</small>
+<label for="quantum">Time quantum</label>
+<input id="quantum" type="number" min="1" max="100" value="3">
+<button id="run">Run simulation →</button>
+<div id="status" role="status"></div>
+<label for="preset">Load a scenario</label>
+<select id="preset"><option>Mixed arrivals</option><option>Idle CPU</option><option>Equal priorities</option><option>Late short job</option></select>
+</section>
+<div class="stack">
+<section>
+<div class="line"><h2>Execution timeline</h2><select aria-label="Policy" id="policy"></select></div>
+<p id="explain"></p>
+<div id="track"></div>
+<div class="line"><button id="prev">← Previous</button><span id="position"></span><button id="next">Next →</button></div>
+<div id="focus" aria-live="polite"></div>
+</section>
+<section>
+<div class="line"><h2>Policy comparison</h2><small>Mean time · lower is better</small></div>
+<div class="scroll"><table><thead><tr><th>Policy</th><th>Wait</th><th>Response</th><th>Turnaround</th></tr></thead><tbody id="means"></tbody></table></div>
+<details><summary>Individual process results</summary>
+<div class="scroll"><table><thead><tr><th>Process</th><th>Finish</th><th>Wait</th><th>Response</th><th>Turnaround</th></tr></thead><tbody id="results"></tbody></table></div>
+<p>Turnaround = finish − arrival. Wait = turnaround − burst. Response = first start − arrival.</p></details>
+<button id="save">Export results CSV ↓</button>
+</section></div></div>
+<footer>Single CPU · No switching cost · All calculations run locally</footer>
+</main>
+<script src="engine.js"></script><script src="app.js"></script></html>
