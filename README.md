@@ -1,61 +1,201 @@
 # DispatchLab
 
-Compare six scheduling policies on one CPU. Inspect each dispatch, see who is waiting, and export per-process timing metrics. The browser app and C command-line simulator work offline and use the same scheduling rules.
+An open-source, interactive CPU scheduling simulator for computer science students, educators, and developers.
 
-## Try the browser app
+[![Live Demo](https://img.shields.io/badge/Live-Demo-success)](https://amalsibu7275.github.io/DispatchLab/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![C](https://img.shields.io/badge/C-C11-00599C?logo=c)](src/dispatch.c)
+[![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)](engine.js)
+[![Tests](https://github.com/AmalSibu7275/DispatchLab/actions/workflows/check.yml/badge.svg)](https://github.com/AmalSibu7275/DispatchLab/actions)
 
-Open `index.html` in a modern browser. Keep the JavaScript and CSS files beside it. No build, server or account is required.
+## Live Demo
 
-Select **Late short job** and choose **Shortest remaining time**. At time 5, P2 interrupts P1 because P2 needs only two units. At time 6, P3 arrives with one unit, tying P2. The earlier arrival wins. Switch to **Shortest job first** to see what happens when P1 keeps the CPU until it finishes.
+https://amalsibu7275.github.io/DispatchLab/
 
-Each timeline block is a decision interval. Short blocks have a minimum display width. Use the tick labels for exact times. The waiting list shows membership by process ID at the start of a slice, not dispatch order. CSV export includes all six policies from the last run.
+No installation or account required.
 
-## Run the C simulator
+## Overview
 
-Use a C11 compiler and Make. On macOS the Xcode Command Line Tools provide both.
+DispatchLab helps users understand operating system scheduling algorithms through interactive simulation, step-by-step execution, and performance comparison.
 
-```sh
+The project includes a browser-based visualizer and an independent C command-line simulator that follow the same scheduling rules.
+
+## Features
+
+- Six CPU scheduling algorithms
+- Interactive Gantt chart
+- Step-by-step execution
+- Custom process workloads
+- Configurable time quantum
+- Waiting, response, and turnaround time analysis
+- Algorithm performance comparison
+- CSV export
+- Built-in example scenarios
+- Offline browser support
+- Automated testing with GitHub Actions
+
+## Supported Algorithms
+
+| Algorithm | Abbreviation | Scheduling Type |
+|---|---|---|
+| First Come First Served | FCFS | Non-preemptive |
+| Shortest Job First | SJF | Non-preemptive |
+| Shortest Remaining Time First | SRTF | Preemptive |
+| Priority Scheduling | Priority | Non-preemptive |
+| Round Robin | RR | Preemptive |
+| Priority Round Robin | PRR | Preemptive at quantum boundaries |
+
+## Technology Stack
+
+- **C11** – Command-line simulation engine
+- **JavaScript** – Browser simulation engine
+- **HTML5 and CSS3** – User interface
+- **Node.js** – Automated testing
+- **GitHub Actions** – Continuous integration
+- **GitHub Pages** – Website hosting
+
+## Getting Started
+
+### Browser Version
+
+Visit the live demo or clone the repository:
+
+```bash
+git clone https://github.com/AmalSibu7275/DispatchLab.git
+cd DispatchLab
+```
+
+Open `index.html` in your browser.
+
+Enter processes using the following format:
+
+```text
+Arrival Time, Burst Time, Priority
+```
+
+Example:
+
+```text
+0,8,2
+1,4,1
+2,2,3
+4,5,1
+7,3,2
+```
+
+Select a scheduling algorithm and run the simulation.
+
+### Command-Line Version
+
+Requirements:
+
+- C11 compiler
+- Make
+
+```bash
 make
 ./dispatch rr 3 < examples/jobs.csv
 ```
 
-Each nonblank line has three comma-separated integers without a header. They represent arrival (0–100), burst (1–100), and priority (1–9). Enter 1–16 processes. P1 is the first row. The second command argument is a quantum of 1–100 and is ignored outside round-robin modes.
+Available algorithms:
 
-| Key | Scheduling rule |
-| --- | --- |
-| fcfs | Earliest arrival runs to completion |
-| sjf | Shortest available burst runs to completion |
-| priority | Lowest priority number runs to completion |
-| rr | Rotate through ready jobs with a fixed quantum |
-| prr | At each slice boundary select the lowest priority number, rotating among equals |
-| srtf | Reevaluate remaining time on arrival or completion |
+- `fcfs`
+- `sjf`
+- `srtf`
+- `priority`
+- `rr`
+- `prr`
 
-Ties follow arrival then input order. Round-robin modes admit arrivals at a boundary before requeuing the interrupted job. A higher priority arrival in PRR waits until the current slice ends. Each process has one CPU burst and there is no I/O or switching cost.
+The simulator returns execution intervals and process statistics in JSON format.
 
-### Read the JSON
+## Performance Metrics
 
-`trace` entries are [process ID, start, exclusive end]. ID 0 means idle. Each `stats` row in input order gives [finish, wait, response, turnaround].
+| Metric | Formula |
+|---|---|
+| Turnaround Time | Completion Time − Arrival Time |
+| Waiting Time | Turnaround Time − Burst Time |
+| Response Time | First Execution Time − Arrival Time |
 
-```sh
-printf '0,5,2\n3,1,1\n' | ./dispatch rr 3
+## Project Structure
+
+```text
+DispatchLab/
+├── .github/
+│   └── workflows/
+│       └── check.yml
+├── examples/
+│   └── jobs.csv
+├── src/
+│   └── dispatch.c
+├── tests/
+│   ├── controls.test.js
+│   └── engine.test.js
+├── app.js
+├── engine.js
+├── index.html
+├── style.css
+├── Makefile
+├── LICENSE
+└── README.md
 ```
 
-```json
-{"trace":[[1,0,3],[2,3,4],[1,4,6]],"stats":[[6,1,0,6],[4,0,0,1]]}
+## Testing
+
+DispatchLab includes 11 automated tests, covering 306 deterministic comparisons between the C and JavaScript simulation engines, along with input validation, scheduling edge cases, and UI control logic.
+
+Run the test suite using Node.js 22 and a C toolchain:
+
+```bash
+make test
 ```
 
-P2 starts immediately at time 3. P1 finishes at time 6 after one unit of waiting. Turnaround is finish minus arrival. Subtract the burst from turnaround for waiting time. Response measures time from arrival to first dispatch.
+GitHub Actions runs the test suite on pushes and pull requests.
 
-## Develop and contribute
+## Simulation Assumptions
 
-Run `make test` with Node.js 22 and a C toolchain. No npm packages are required. The tests compare the C ticket implementation in `src/dispatch.c` with the JavaScript ready queue in `engine.js` across 306 deterministic cases. They also check worked examples, input errors and DOM control logic. For layout changes open the page at desktop and mobile widths and check clicking, keyboard navigation and CSV download.
+- Single CPU with one CPU burst per process.
+- No context-switch overhead or I/O.
+- A smaller priority number indicates higher priority.
+- New arrivals at a Round Robin slice boundary enter the queue before the interrupted process.
+- Priority Round Robin evaluates priority at slice boundaries.
+- Timeline tick labels provide exact execution times.
 
-For bug reports include a small input, policy, quantum, expected trace and actual trace. For scheduling changes update both engines and add a regression test. Run `make clean` to remove the executable.
+## Roadmap
 
-## Hosting
+- [x] CPU scheduling algorithms
+- [x] Interactive execution timeline
+- [x] Algorithm performance comparison
+- [x] CSV export
+- [ ] Page replacement algorithms
+- [ ] Memory management and address translation
+- [ ] Deadlock detection and Banker's algorithm
+- [ ] Disk scheduling algorithms
+- [ ] Interactive practice problems
 
-Publish the repository root as a static site with GitHub Pages. The web interface runs JavaScript locally. The command-line simulator is built separately.
+## Contributing
+
+Contributions are welcome!
+
+1. Fork the repository.
+2. Create a feature branch.
+3. Implement your changes.
+4. Run the automated tests.
+5. Submit a pull request.
+
+For bug reports, include the workload, algorithm, expected behavior, and actual result.
 
 ## License
 
-MIT. See LICENSE.
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
+
+## Author
+
+**Amal Sibu Thottam**
+
+Computer Science Student | York University
+
+[GitHub Profile](https://github.com/AmalSibu7275)
+
+---
+
+If you find DispatchLab useful, consider giving the repository a star!
